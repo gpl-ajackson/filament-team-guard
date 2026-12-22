@@ -8,10 +8,13 @@ This is an enhanced version of [stephenjude/filament-jetstream](https://github.c
 
 ### Fixes
 
+- **Team invitation link works with cached routes** — the `team-invitations.accept` route is now handled by `Http\Controllers\AcceptTeamInvitationController` instead of a closure bound to the plugin. With `php artisan route:cache`, the closure was cached with the plugin inside it; recent Laravel 13 releases unserialize cached closures with an `allowed_classes` list, so the plugin came back as `__PHP_Incomplete_Class` and every accept link threw. On any version, a custom `teams(acceptTeamInvitation: ...)` closure also broke caching with a `TypeError`. The URL, route name, `signed` middleware, custom closure and `AcceptsTeamInvitations` binding all behave as before.
+
 - **Table queries return a Builder** — `PendingTeamInvitations`, `ManageApiTokens` and `PasskeyAuthentication` tables now return an Eloquent `Builder` from `->query()` instead of a relation. Filament 5 type-hints `Table::applyQueryScopes(Builder $query)`, so on Filament 5.11 the team settings, API tokens and passkeys pages threw a `TypeError` (5.4 hid it because `getQuery()` clones the relation into a `Builder`).
 
 ### Tests
 
+- Added `AcceptTeamInvitationRouteTest`: the accept route uses a controller, and runs the way it runs from a route cache (including Laravel's `allowed_classes` restriction) with both the contract binding and a custom closure.
 - Added `TableQueryTest`: the pending invitations table's `->query()` closure and `Table::getQuery()` both return a `Builder` scoped to its team. `ManageApiTokens` (Sanctum is not a dev dependency) and `PasskeyAuthentication` are not covered.
 
 ## v2.1.1 - 2026-07-03
